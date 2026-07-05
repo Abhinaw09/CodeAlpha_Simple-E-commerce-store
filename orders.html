@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Your Orders &mdash; Fieldstore</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="/index.html" class="brand">Fieldstore<span class="dot">.</span></a>
+    <nav class="nav-links">
+      <span id="userStatus"></span>
+      <a href="/orders.html">Orders</a>
+      <a href="/cart.html" class="cart-link">Cart <span class="cart-count" id="cartCount">0</span></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="page-title">
+    <div>
+      <span class="eyebrow">History</span>
+      <h1>Your orders</h1>
+    </div>
+  </div>
+  <div id="ordersContent">
+    <p>Loading&hellip;</p>
+  </div>
+</main>
+
+<footer class="site-footer">Fieldstore &mdash; a demo store built with Express &amp; SQLite.</footer>
+<div id="toast"></div>
+
+<script src="/js/common.js"></script>
+<script>
+async function loadOrders() {
+  const container = document.getElementById('ordersContent');
+  const user = await renderUserStatus();
+
+  if (!user) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <h3>Please log in to view your orders</h3>
+        <p><a href="/login.html?next=/orders.html" class="btn btn-primary" style="margin-top:1rem;display:inline-flex;">Log in</a></p>
+      </div>`;
+    return;
+  }
+
+  try {
+    const orders = await api('/orders');
+    if (orders.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <h3>No orders yet</h3>
+          <p><a href="/index.html" class="btn btn-primary" style="margin-top:1rem;display:inline-flex;">Start shopping</a></p>
+        </div>`;
+      return;
+    }
+
+    const rows = await Promise.all(
+      orders.map(async (o) => {
+        const full = await api(`/orders/${o.id}`);
+        const itemsSummary = full.items.map((i) => `${i.product_name} ×${i.quantity}`).join(', ');
+        return `
+          <div class="order-row">
+            <div class="order-row-head">
+              <span>Order #${o.id} &mdash; ${new Date(o.created_at).toLocaleDateString()}</span>
+              <span class="order-status">${escapeHtml(o.status)}</span>
+            </div>
+            <div class="order-items-list">${escapeHtml(itemsSummary)}</div>
+            <div class="mono" style="margin-top:0.5rem;font-weight:600;">${formatPrice(o.total)}</div>
+          </div>
+        `;
+      })
+    );
+
+    container.innerHTML = rows.join('');
+  } catch (e) {
+    container.innerHTML = `<div class="empty-state"><h3>Couldn't load orders</h3><p>${escapeHtml(e.message)}</p></div>`;
+  }
+}
+loadOrders();
+</script>
+</body>
+</html>

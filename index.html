@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fieldstore &mdash; Goods, plainly good</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="/index.html" class="brand">Fieldstore<span class="dot">.</span></a>
+    <nav class="nav-links">
+      <span id="userStatus"></span>
+      <a href="/orders.html">Orders</a>
+      <a href="/cart.html" class="cart-link">Cart <span class="cart-count" id="cartCount">0</span></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="page-title">
+    <div>
+      <span class="eyebrow">Full Catalog</span>
+      <h1>Everyday goods, well made</h1>
+    </div>
+  </div>
+
+  <div class="filters" id="filters">
+    <input type="text" class="search-box" id="searchBox" placeholder="Search products&hellip;" />
+  </div>
+
+  <div class="grid" id="productGrid">
+    <p>Loading products&hellip;</p>
+  </div>
+</main>
+
+<footer class="site-footer">Fieldstore &mdash; a demo store built with Express &amp; SQLite.</footer>
+<div id="toast"></div>
+
+<script src="/js/common.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>
